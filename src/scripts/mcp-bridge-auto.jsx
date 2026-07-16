@@ -1337,6 +1337,31 @@ function getResultFilePath() {
     return bridgeFolder.fsName + "/ae_mcp_result.json";
 }
 
+// Write a complete result before replacing the visible result file.
+function writeResultAtomically(resultObject) {
+    var resultFile = new File(getResultFilePath());
+    var temporaryFile = new File(getResultFilePath() + ".tmp");
+    temporaryFile.encoding = "UTF-8";
+
+    if (!temporaryFile.open("w")) {
+        throw new Error("Failed to open temporary result file: " + temporaryFile.fsName);
+    }
+    if (!temporaryFile.write(JSON.stringify(resultObject, null, 2))) {
+        temporaryFile.close();
+        throw new Error("Failed to write temporary result file: " + temporaryFile.fsName);
+    }
+    temporaryFile.close();
+
+    if (resultFile.exists && !resultFile.remove()) {
+        temporaryFile.remove();
+        throw new Error("Failed to replace existing result file: " + resultFile.fsName);
+    }
+    if (!temporaryFile.rename(resultFile.name)) {
+        temporaryFile.remove();
+        throw new Error("Failed to publish result file: " + resultFile.fsName);
+    }
+}
+
 // --- setCompositionProperties: set duration, frameRate, etc. on active or named comp ---
 function setCompositionProperties(args) {
     try {
@@ -1494,8 +1519,11 @@ function getLayerInfo() {
     return JSON.stringify(result, null, 2);
 }
 
-// Execute command
-function executeCommand(command, args) {
+// Execute a complete command envelope so the result can be correlated.
+function executeCommand(commandData) {
+    var command = commandData.command;
+    var args = commandData.args || {};
+    var startedAt = new Date().toISOString();
     var result = "";
 
     logToPanel("Executing command: " + command);
@@ -1600,78 +1628,62 @@ function executeCommand(command, args) {
         }
         logToPanel("Execution finished for: " + command); // Log after switch
         
-        // Save the result (ensure result is always a string)
-        logToPanel("Preparing to write result file...");
-        var resultString = (typeof result === 'string') ? result : JSON.stringify(result);
-        
-        // Try to parse the result as JSON to add a timestamp
-        try {
-            var resultObj = JSON.parse(resultString);
-            // Add a timestamp to help identify if we're getting fresh results
-            resultObj._responseTimestamp = new Date().toISOString();
-            resultObj._commandExecuted = command;
-            resultString = JSON.stringify(resultObj, null, 2);
-            logToPanel("Added timestamp to result JSON for tracking freshness.");
-        } catch (parseError) {
-            // If it's not valid JSON, append the timestamp as a comment
-            logToPanel("Could not parse result as JSON to add timestamp: " + parseError.toString());
-            // We'll still continue with the original string
+        var resultData = result;
+        if (typeof result === "string") {
+            try {
+                resultData = JSON.parse(result);
+            } catch (parseError) {
+                resultData = { value: result };
+            }
         }
-        
-        var resultFile = new File(getResultFilePath());
-        resultFile.encoding = "UTF-8"; // Ensure UTF-8 encoding
-        logToPanel("Opening result file for writing...");
-        var opened = resultFile.open("w");
-        if (!opened) {
-            logToPanel("ERROR: Failed to open result file for writing: " + resultFile.fsName);
-            throw new Error("Failed to open result file for writing.");
+
+        var operationFailed = resultData && typeof resultData === "object" &&
+            (resultData.status === "error" || resultData.error !== undefined);
+        var envelope = {
+            protocolVersion: commandData.protocolVersion === 2 ? 2 : 1,
+            requestId: commandData.requestId || ("legacy-" + new Date().getTime()),
+            command: command,
+            status: operationFailed ? "error" : "success",
+            startedAt: startedAt,
+            completedAt: new Date().toISOString()
+        };
+
+        if (operationFailed) {
+            envelope.error = {
+                message: resultData.message || resultData.error || "Bridge operation failed",
+                details: resultData
+            };
+        } else {
+            envelope.data = resultData;
         }
-        logToPanel("Writing to result file...");
-        var written = resultFile.write(resultString);
-        if (!written) {
-             logToPanel("ERROR: Failed to write to result file (write returned false): " + resultFile.fsName);
-             // Still try to close, but log the error
-        }
-        logToPanel("Closing result file...");
-        var closed = resultFile.close();
-         if (!closed) {
-             logToPanel("ERROR: Failed to close result file: " + resultFile.fsName);
-             // Continue, but log the error
-        }
-        logToPanel("Result file write process complete.");
-        
-        logToPanel("Command completed successfully: " + command); // Changed log message
-        statusText.text = "Command completed: " + command;
-        
-        // Update command file status
-        logToPanel("Updating command status to completed...");
-        updateCommandStatus("completed");
-        logToPanel("Command status updated.");
+
+        writeResultAtomically(envelope);
+        logToPanel("Published correlated result for request: " + envelope.requestId);
+        statusText.text = operationFailed ? "Command failed: " + command : "Command completed: " + command;
+        updateCommandStatus(operationFailed ? "error" : "completed");
         
     } catch (error) {
         var errorMsg = "ERROR in executeCommand for '" + command + "': " + error.toString() + (error.line ? " (line: " + error.line + ")" : "");
         logToPanel(errorMsg); // Log detailed error
         statusText.text = "Error: " + error.toString();
         
-        // Write detailed error to result file
+        // Write a protocol-aware error envelope.
         try {
-            logToPanel("Attempting to write ERROR to result file...");
-            var errorResult = JSON.stringify({ 
-                status: "error", 
+            var errorResult = {
+                protocolVersion: commandData.protocolVersion === 2 ? 2 : 1,
+                requestId: commandData.requestId || ("legacy-" + new Date().getTime()),
                 command: command,
-                message: error.toString(),
-                line: error.line,
-                fileName: error.fileName
-            });
-            var errorFile = new File(getResultFilePath());
-            errorFile.encoding = "UTF-8";
-            if (errorFile.open("w")) {
-                errorFile.write(errorResult);
-                errorFile.close();
-                logToPanel("Successfully wrote ERROR to result file.");
-            } else {
-                 logToPanel("CRITICAL ERROR: Failed to open result file to write error!");
-            }
+                status: "error",
+                startedAt: startedAt,
+                completedAt: new Date().toISOString(),
+                error: {
+                    message: error.toString(),
+                    line: error.line,
+                    fileName: error.fileName
+                }
+            };
+            writeResultAtomically(errorResult);
+            logToPanel("Published correlated error for request: " + errorResult.requestId);
         } catch (writeError) {
              logToPanel("CRITICAL ERROR: Failed to write error to result file: " + writeError.toString());
         }
@@ -1736,7 +1748,7 @@ function checkForCommands() {
                     updateCommandStatus("running");
                     
                     // Execute the command
-                    executeCommand(commandData.command, commandData.args || {});
+                    executeCommand(commandData);
                 }
             }
         }
@@ -1770,4 +1782,3 @@ startCommandChecker();
 // Show the panel
 panel.center();
 panel.show();
-
