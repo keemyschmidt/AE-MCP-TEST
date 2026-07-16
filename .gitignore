@@ -6,6 +6,7 @@ yarn-debug.log
 
 # Build directories
 build/
+build-tests/
 dist/
 
 # IDEs and editors

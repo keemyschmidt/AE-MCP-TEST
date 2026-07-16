@@ -6,6 +6,10 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --outfile=build/index.js --packages=external && copyfiles -u 1 \"src/scripts/**/*\" build",
+    "build:test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --outdir=build-tests",
+    "test": "npm run build:test && node --test build-tests/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build",
     "start": "node build/index.js",
     "install-bridge": "node install-bridge.js",
     "postinstall": "npm run build"
