@@ -67,3 +67,5 @@ yarn-error.log*
 CLAUDE.md
 settings.local.json
 
+# Local Git worktrees
+.worktrees/
