@@ -85,6 +85,7 @@ test("required documentation set exists and local Markdown links resolve", () =>
     "docs/MIGRATION.md",
     "docs/BRANCHES.md",
     "docs/TROUBLESHOOTING.md",
+    "docs/VERIFICATION.md",
   ];
   for (const file of files) {
     assert.equal(existsSync(path.join(repositoryRoot, file)), true, file);
