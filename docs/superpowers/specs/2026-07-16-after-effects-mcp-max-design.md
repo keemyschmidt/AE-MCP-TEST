@@ -1,8 +1,8 @@
 # After Effects MCP Max Design
 
-**Date:** 2026-07-16  
-**Status:** Approved for implementation  
-**Target repository:** `keemyschmidt/AE-MCP-TEST`  
+**Date:** 2026-07-16
+**Status:** Approved for implementation
+**Target repository:** `keemyschmidt/AE-MCP-TEST`
 **Upstream baseline:** `Dakkshin/after-effects-mcp@88d5fbf`
 
 ## Goal

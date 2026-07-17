@@ -48,7 +48,7 @@ test("test harness executes bundled TypeScript", () => {
 
 - [ ] **Step 2: Verify the test command is missing**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: non-zero exit with `Missing script: "test"`.
 
 - [ ] **Step 3: Add exact build, test, and typecheck scripts**
@@ -69,7 +69,7 @@ Append `build-tests/` to `.gitignore`.
 
 - [ ] **Step 4: Verify the harness**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: one test, one pass, zero failures.
 
 - [ ] **Step 5: Commit**
@@ -110,7 +110,7 @@ test("queue writes a protocol-v2 request with a unique request id", async () => 
 });
 ```
 
-Run: `npm test`  
+Run: `npm test`
 Expected: compile failure because `FileBridgeTransport` does not exist.
 
 - [ ] **Step 2: Implement erasable transport types and path resolution**
@@ -150,7 +150,7 @@ the temporary file and rethrows.
 
 - [ ] **Step 4: Verify queue tests pass**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: queue tests and smoke test pass.
 
 - [ ] **Step 5: Write failing tests for exact correlation, timeout, and legacy results**
@@ -176,10 +176,10 @@ the request ID. `execute` queues then waits using the generated request ID.
 
 - [ ] **Step 7: Verify transport tests and typecheck**
 
-Run: `npm run typecheck`  
+Run: `npm run typecheck`
 Expected: exit `0`.
 
-Run: `npm test`  
+Run: `npm test`
 Expected: all transport and smoke tests pass.
 
 - [ ] **Step 8: Commit**
@@ -210,7 +210,7 @@ Read `src/scripts/mcp-bridge-auto.jsx` as text and assert it contains
 `requestId`, `protocolVersion`, `writeResultAtomically`, and does not list
 `"test-animation"` in the allowed command array.
 
-Run: `npm test`  
+Run: `npm test`
 Expected: bridge protocol assertions fail.
 
 - [ ] **Step 2: Move MCP registration to `createLegacyServer`**
@@ -243,7 +243,7 @@ removing a previous destination when ExtendScript requires that sequence.
 
 - [ ] **Step 4: Verify static tests, typecheck, and build**
 
-Run: `npm run check`  
+Run: `npm run check`
 Expected: zero test failures, typecheck exit `0`, build exit `0`.
 
 - [ ] **Step 5: Commit**
@@ -308,7 +308,7 @@ the two safety gates. Register `run-script`, `get-results`, `get-help`, and
 
 - [ ] **Step 7: Verify and commit**
 
-Run: `npm run check`  
+Run: `npm run check`
 Expected: all tests, typecheck, and build pass.
 
 ```bash
@@ -359,7 +359,7 @@ mutation and return resolved target metadata.
 
 - [ ] **Step 5: Verify source contract**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: tests still fail only for domain command handlers not yet added.
 
 ### Task 6: Implement all Max bridge domains
@@ -421,12 +421,12 @@ the Node-side safety gate and returns a serialized result.
 
 - [ ] **Step 6: Make the source-contract test green**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: every catalogued bridge command is present; zero test failures.
 
 - [ ] **Step 7: Verify full branch and commit**
 
-Run: `npm run check`  
+Run: `npm run check`
 Expected: typecheck, tests, and build all exit `0`.
 
 ```bash
@@ -477,7 +477,7 @@ Build `src/install/cli.ts` to `build/install-bridge.js` and `src/doctor.ts` to
 
 - [ ] **Step 5: Verify and commit**
 
-Run: `npm run check`  
+Run: `npm run check`
 Expected: all checks pass and both CLIs exist in `build/`.
 
 ```bash
@@ -516,7 +516,7 @@ commands, migration names both MCP entries, and no checked-in example contains
 
 - [ ] **Step 2: Verify assertions fail because documents do not exist**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: missing documentation failures.
 
 - [ ] **Step 3: Write all documents and examples**
@@ -528,10 +528,10 @@ uninstall, rollback, and exact troubleshooting for timeout/stale results.
 
 - [ ] **Step 4: Verify documentation and links**
 
-Run: `npm test`  
+Run: `npm test`
 Expected: documentation assertions pass.
 
-Run: `rg -n '/Users/keemjueon|I_UNDERSTAND_THIS_RUNS_IN_AFTER_EFFECTS' README.md docs .mcp.json.example .codex/config.toml.example`  
+Run: `rg -n '/Users/keemjueon|I_UNDERSTAND_THIS_RUNS_IN_AFTER_EFFECTS' README.md docs .mcp.json.example .codex/config.toml.example`
 Expected: no personal path; confirmation phrase appears only in API/safety docs.
 
 - [ ] **Step 5: Commit**
@@ -563,20 +563,20 @@ engines to Node `>=20`, and files to `build`, `README.md`, `LICENSE`,
 
 - [ ] **Step 2: Run fresh release verification**
 
-Run: `npm ci`  
+Run: `npm ci`
 Expected: exit `0`.
 
-Run: `npm run check`  
+Run: `npm run check`
 Expected: typecheck, all tests, and build pass.
 
-Run: `npm pack --dry-run`  
+Run: `npm pack --dry-run`
 Expected: package includes the server, both panels, installer, doctor, notices,
 and documentation; excludes source worktrees and local config.
 
-Run: `npm audit --omit=dev`  
+Run: `npm audit --omit=dev`
 Expected: record the exact production dependency audit result.
 
-Run: `git diff --check main...HEAD`  
+Run: `git diff --check main...HEAD`
 Expected: exit `0`.
 
 - [ ] **Step 3: Record evidence without claiming a live AE test**
