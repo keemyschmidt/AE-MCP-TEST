@@ -512,7 +512,7 @@ git commit -m "feat: add safe bridge installer and diagnostics"
 Extend a test to assert all domain tool names and environment variables appear
 in `docs/API.md`, Korean and English install guides contain build/install/doctor
 commands, migration names both MCP entries, and no checked-in example contains
-`/Users/keemjueon`.
+a machine-specific `/Users/<name>` path.
 
 - [ ] **Step 2: Verify assertions fail because documents do not exist**
 
@@ -531,8 +531,8 @@ uninstall, rollback, and exact troubleshooting for timeout/stale results.
 Run: `npm test`
 Expected: documentation assertions pass.
 
-Run: `rg -n '/Users/keemjueon|I_UNDERSTAND_THIS_RUNS_IN_AFTER_EFFECTS' README.md docs .mcp.json.example .codex/config.toml.example`
-Expected: no personal path; confirmation phrase appears only in API/safety docs.
+Run: `rg -n '/Users/' README.md docs/*.md .mcp.json.example .codex/config.toml.example`
+Expected: no machine-specific user path. The confirmation phrase appears only in API/safety docs.
 
 - [ ] **Step 5: Commit**
 

@@ -1,247 +1,87 @@
-# 🎬 After Effects MCP Server
+# After Effects MCP Max
 
-![Node.js](https://img.shields.io/badge/node-%3E=14.x-brightgreen.svg)
-![Build](https://img.shields.io/badge/build-passing-success)
-![License](https://img.shields.io/github/license/Dakkshin/after-effects-mcp)
-![Platform](https://img.shields.io/badge/platform-after%20effects-blue)
+Adobe After Effects를 Codex, ChatGPT 데스크톱, Claude Code/Desktop, Cursor 같은 MCP 클라이언트에서 제어하는 최대 확장판입니다. Dakkshin의 `after-effects-mcp`를 기준으로 요청 상관관계, 13개 도메인 도구, 렌더 프레임 검증, 안전 설치기와 진단기를 추가했습니다.
 
-✨ A Model Context Protocol (MCP) server for Adobe After Effects that enables AI assistants and other applications to control After Effects through a standardized protocol.
+> 현재 자동 검증 범위는 TypeScript, 전송 프로토콜, 도구 등록, 입력 안전성, 설치기, 문서 및 ExtendScript 정적 계약입니다. 실제 After Effects UI 검증은 프로젝트 보호를 위해 설치 후 사용자가 빈 프로젝트에서 수행합니다.
 
-<a href="https://glama.ai/mcp/servers/@Dakkshin/after-effects-mcp">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/@Dakkshin/after-effects-mcp/badge" alt="mcp-after-effects MCP server" />
-</a>
+## 핵심 기능
 
-## Table of Contents
-- [Features](#features)
-  - [Core Composition Features](#core-composition-features)
-  - [Layer Management](#layer-management)
-  - [Animation Capabilities](#animation-capabilities)
-- [Setup Instructions](#setup-instructions)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Update MCP Config](#Update-MCP-Config)
-  - [Running the Server](#running-the-server)
-- [Usage Guide](#usage-guide)
-  - [Creating Compositions](#creating-compositions)
-  - [Working with Layers](#working-with-layers)
-  - [Animation](#animation)
-- [Available MCP Tools](#available-mcp-tools)
-- [For Developers](#for-developers)
-  - [Project Structure](#project-structure)
-  - [Building the Project](#building-the-project)
-  - [Contributing](#contributing)
-- [License](#license)
+- Protocol V2 `requestId` 일치와 원자적 JSON 교체로 오래된 결과·동시 요청 혼선을 차단합니다.
+- 프로젝트, 에셋, 컴포지션, 레이어, 속성, 애니메이션, 효과, 마스크, 마커, 렌더, 배치, 제한적 스크립트를 13개 `ae_*` 도구로 제공합니다.
+- `ae_render.render_frame`은 현재 프레임을 PNG로 저장하고 MCP 이미지 콘텐츠로 반환할 수 있습니다.
+- 파일 경로 허용 목록, 파괴적 작업의 `dryRun`, 중첩 배치 차단, raw script 이중 잠금을 제공합니다.
+- 설치기는 자동으로 관리자 권한을 얻거나 외부 프로세스를 실행하지 않습니다.
+- 기존 `AfterEffectsMCP`와 새 `AfterEffectsMCPMax`를 나란히 등록해 안전하게 전환할 수 있습니다.
 
-## 📦 Features
+## 빠른 설치
 
-### 🎥 Core Composition Features
-- **Create compositions** with custom settings (size, frame rate, duration, background color)
-- **List all compositions** in a project
-- **Get project information** such as frame rate, dimensions, and duration
-
-### 🧱 Layer Management
-- **Create text layers** with customizable properties (font, size, color, position)
-- **Create shape layers** (rectangle, ellipse, polygon, star) with colors and strokes
-- **Create solid/adjustment layers** for backgrounds and effects
-- **Create camera layers** with configurable zoom and position
-- **Create null objects** for animation control
-- **Modify layer properties** like position, scale, rotation, opacity, timing
-- **Toggle 2D/3D mode** for layers
-- **Set blend modes** (normal, multiply, screen, etc.)
-- **Track matte** support (alpha, luma, inverted)
-- **Duplicate layers** with optional rename
-- **Delete layers** from composition
-- **Create/modify masks** with feather, expansion, and opacity
-
-### 🌀 Animation Capabilities
-- **Set keyframes** for layer properties (Position, Scale, Rotation, Opacity, etc.)
-- **Apply expressions** to layer properties for dynamic animations
-- **Batch set properties** across multiple layers at once
-
-## ⚙️ Setup Instructions
-
-### 🛠 Prerequisites
-- Adobe After Effects (2022 or later)
-- Node.js (v14 or later)
-- npm or yarn package manager
-
-### 📥 Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Dakkshin/after-effects-mcp.git
-   cd after-effects-mcp
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. **Build the project**
-   ```bash
-   npm run build
-   # or
-   yarn build
-   ```
-
-4. **Install the After Effects panel**
-   ```bash
-   npm run install-bridge
-   # or
-   yarn install-bridge
-   ```
-   This will copy the necessary scripts to your After Effects installation.
-
-### 🔧 Update MCP Config
-
-#### Option 1: Using .mcp.json (Recommended for Claude Code)
-The repository includes a `.mcp.json` file for easy configuration. Copy or reference it in your MCP settings:
-
-```json
-{
-  "mcpServers": {
-    "AfterEffectsMCP": {
-      "command": "node",
-      "args": ["PATH/TO/after-effects-mcp/build/index.js"]
-    }
-  }
-}
-```
-
-#### Option 2: Manual Configuration
-Go to your client (e.g., Claude or Cursor) and update your config file:
-
-```json
-{
-  "mcpServers": {
-    "AfterEffectsMCP": {
-      "command": "node",
-      "args": ["C:\\Users\\Dakkshin\\after-effects-mcp\\build\\index.js"]
-    }
-  }
-}
-```
-
-### ▶️ Running the Server
-
-1. **Start the MCP server**
-   ```bash
-   npm start
-   # or
-   yarn start
-   ```
-
-2. **Open After Effects**
-
-3. **Open the MCP Bridge Auto panel**
-   - In After Effects, go to Window > mcp-bridge-auto.jsx
-   - The panel will automatically check for commands every few seconds
-   - Make sure the "Auto-run commands" checkbox is enabled
-
-## 🚀 Usage Guide
-
-Once you have the server running and the MCP Bridge panel open in After Effects, you can control After Effects through the MCP protocol. This allows AI assistants or custom applications to send commands to After Effects.
-
-### 📘 Creating Compositions
-
-You can create new compositions with custom settings:
-- Name
-- Width and height (in pixels)
-- Frame rate
-- Duration
-- Background color
-
-Example MCP tool usage (for developers):
-```javascript
-mcp_aftereffects_create_composition({
-  name: "My Composition", 
-  width: 1920, 
-  height: 1080, 
-  frameRate: 30,
-  duration: 10
-});
-```
-
-### ✍️ Working with Layers
-
-You can create and modify different types of layers:
-
-**Text layers:**
-- Set text content, font, size, and color
-- Position text anywhere in the composition
-- Adjust timing and opacity
-
-**Shape layers:**
-- Create rectangles, ellipses, polygons, and stars
-- Set fill and stroke colors
-- Customize size and position
-
-**Solid layers:**
-- Create background colors
-- Make adjustment layers for effects
-
-### 🕹 Animation
-
-You can animate layers with:
-
-**Keyframes:**
-- Set property values at specific times
-- Create motion, scaling, rotation, and opacity changes
-- Control the timing of animations
-
-**Expressions:**
-- Apply JavaScript expressions to properties
-- Create dynamic, procedural animations
-- Connect property values to each other
-
-## 🛠 Available MCP Tools
-
-| Command                     | Description                            |
-|-----------------------------|----------------------------------------|
-| `create-composition`        | Create a new composition               |
-| `run-script`                | Run a JS script inside AE              |
-| `get-results`               | Get script results                     |
-| `get-help`                  | Help for available commands            |
-| `setLayerKeyframe`          | Add keyframe to layer property         |
-| `setLayerExpression`        | Add/remove expressions from properties|
-| `setLayerProperties`        | Set layer properties (position, scale, rotation, opacity, blendMode, threeDLayer, trackMatteType, enabled, etc.) |
-| `batchSetLayerProperties`  | Apply properties to multiple layers   |
-| `getLayerInfo`              | Get layer info (position, 3D status)  |
-| `createCamera`              | Create camera layer                   |
-| `createNullObject`          | Create null object for animation      |
-| `duplicateLayer`            | Duplicate a layer                     |
-| `deleteLayer`               | Delete a layer                        |
-| `setLayerMask`              | Create/modify layer masks             |
-
-## 👨‍💻 For Developers
-
-### 🧩 Project Structure
-
-- `src/index.ts`: MCP server implementation
-- `src/scripts/mcp-bridge-auto.jsx`: Main After Effects panel script
-- `install-bridge.js`: Script to install the panel in After Effects
-
-### 📦 Building the Project
+요구 사항은 After Effects 2022 이상, Node.js 20 이상, npm입니다.
 
 ```bash
-npm run build
-# or
-yarn build
+git clone https://github.com/keemyschmidt/AE-MCP-TEST.git
+cd AE-MCP-TEST
+git switch agent/after-effects-mcp-max
+npm ci
+npm run check
+npm run install-bridge -- --dry-run
+npm run install-bridge
+npm run doctor
 ```
 
-**Note:** This project uses esbuild for fast builds, replacing the previous TypeScript compiler approach that could run out of memory on larger codebases.
+그다음 After Effects에서 파일 접근 허용 설정을 켜고 재시작한 뒤 `Window > mcp-bridge-max.jsx`를 엽니다. 기존 `mcp-bridge-auto.jsx` 패널과 동시에 열지 마세요. 두 서버를 함께 등록할 수는 있지만, 명령을 처리하는 패널은 한 번에 하나만 활성화하는 것이 안전합니다.
 
-### 🤝 Contributing
+전체 절차는 [한국어 설치 가이드](docs/INSTALL-KO.md), 영어는 [Installation guide](docs/INSTALL.md)를 참고하세요.
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+## MCP 설정
 
-## Star History
+- Codex: 프로젝트의 `.codex/config.toml` 또는 전역 `~/.codex/config.toml`에 [예제](.codex/config.toml.example)를 복사합니다.
+- Claude Code/Desktop·Cursor: [JSON 예제](.mcp.json.example)를 복사하고 절대 경로를 수정합니다.
+- Codex 앱에서는 Settings > MCP servers > Add server에서 STDIO 서버로 같은 `node` 명령과 `build/index.js` 인수를 등록할 수도 있습니다.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Dakkshin/after-effects-mcp&type=date&legend=top-left)](https://www.star-history.com/#Dakkshin/after-effects-mcp&type=date&legend=top-left)
+모든 예제는 실제 사용자 경로 대신 자리표시자를 사용합니다. 경로와 파일 허용 범위는 각 컴퓨터에서 반드시 수정하세요.
 
-## License
+## 도구 표면
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+| 도구 | 범위 |
+|---|---|
+| `ae_health` | 연결, capability, 최근 결과 |
+| `ae_project` | 프로젝트 열기·저장·닫기·정보 |
+| `ae_assets` | 가져오기·폴더·재연결·프록시 |
+| `ae_composition` | 컴포지션 CRUD·활성화·프리컴프 |
+| `ae_layer` | 일반 레이어 생성·수정·정렬·부모·매트 |
+| `ae_property` | 일반 속성 읽기·쓰기·트리 탐색 |
+| `ae_animation` | 키프레임·보간·ease·표현식·타임 리맵 |
+| `ae_effect` | 효과·파라미터·프리셋·템플릿 |
+| `ae_mask` | 마스크 CRUD |
+| `ae_marker` | 컴프/레이어 마커 CRUD |
+| `ae_render` | 렌더 큐·일시정지·프레임 PNG |
+| `ae_batch` | 하나의 undo group에서 다중 작업 |
+| `ae_script` | 명시적으로 잠금을 해제한 raw ExtendScript |
+
+정확한 operation과 입력은 [API 가이드](docs/API.md)에 있습니다.
+
+## 안전 기본값
+
+- raw script는 기본 비활성화입니다.
+- 파일 작업은 기본적으로 사용자의 Documents와 Movies 아래만 허용됩니다.
+- 네트워크 요청, 텔레메트리, 자동 업데이트, 자동 권한 상승이 없습니다.
+- 설치 전 `--dry-run`, 삭제·교체 전 도구의 `dryRun: true`를 권장합니다.
+- 열려 있는 실제 작업 프로젝트 대신 빈 테스트 프로젝트에서 먼저 확인하세요.
+
+## 브랜치
+
+변경은 검토하기 쉽도록 `main` → `agent/transport-v2` → `agent/max-tool-surface` → `agent/install-docs` → `agent/after-effects-mcp-max` 순으로 쌓여 있습니다. 자세한 목적과 설치 대상은 [브랜치 가이드](docs/BRANCHES.md)에 있습니다.
+
+## 문서
+
+- [한국어 설치](docs/INSTALL-KO.md)
+- [English installation](docs/INSTALL.md)
+- [API](docs/API.md)
+- [기존 버전에서 마이그레이션/rollback](docs/MIGRATION.md)
+- [문제 해결](docs/TROUBLESHOOTING.md)
+- [변경 내역](CHANGELOG.md)
+- [제3자 고지](THIRD_PARTY_NOTICES.md)
+
+## 라이선스와 출처
+
+MIT 라이선스입니다. 업스트림 저작권과 조사한 저장소에 대한 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 보존했습니다. 조사 저장소의 코드는 이 프로젝트에 복사하지 않았습니다.

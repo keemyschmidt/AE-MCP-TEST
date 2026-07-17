@@ -1,0 +1,15 @@
+# Copy to .codex/config.toml for a trusted-project setting, or merge into
+# ~/.codex/config.toml for a personal setting shared by Codex app/CLI/IDE.
+
+[mcp_servers.AfterEffectsMCPMax]
+command = "node"
+args = ["/ABSOLUTE/PATH/TO/AE-MCP-TEST/build/index.js"]
+enabled = true
+startup_timeout_sec = 15.0
+tool_timeout_sec = 120.0
+
+[mcp_servers.AfterEffectsMCPMax.env]
+AE_MCP_ALLOWED_ROOTS = "/ABSOLUTE/PATH/TO/MEDIA:/ABSOLUTE/PATH/TO/RENDERS"
+
+# Raw script execution stays disabled unless this line is intentionally added:
+# AE_MCP_ALLOW_UNSAFE_SCRIPT = "1"
