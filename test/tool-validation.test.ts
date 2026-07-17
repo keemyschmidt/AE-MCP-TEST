@@ -78,6 +78,21 @@ test("validation accepts a normalized path inside an allowed root", () => {
   assert.equal(result.input.path, "/allowed/media/clip.mov");
 });
 
+test("render queue output paths use the same allowlist", () => {
+  assert.throws(
+    () =>
+      validateDomainRequest(
+        "render",
+        {
+          operation: "queue",
+          input: { outputPath: "/private/render.mov" },
+        },
+        environment,
+      ),
+    /input\.outputPath is outside AE_MCP_ALLOWED_ROOTS/,
+  );
+});
+
 test("destructive dry-run is propagated to the bridge input", () => {
   const result = validateDomainRequest(
     "composition",

@@ -186,7 +186,7 @@ export const DOMAIN_OPERATIONS = Object.freeze({
     }),
   }),
   render: Object.freeze({
-    queue: operation("render.queue"),
+    queue: operation("render.queue", { pathFields: ["outputPath"] }),
     list: operation("render.list"),
     remove: operation("render.remove", {
       required: ["itemIndex"],
