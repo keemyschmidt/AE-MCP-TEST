@@ -20,7 +20,9 @@ test("release package has the Max identity and supported runtime", () => {
   assert.equal(manifest.version, "2.0.0");
   assert.equal(manifest.engines?.node, ">=20");
   assert.ok(manifest.files?.includes("build"));
-  assert.ok(manifest.files?.includes("docs"));
+  assert.ok(manifest.files?.includes("docs/INSTALL-KO.md"));
+  assert.ok(manifest.files?.includes("docs/VERIFICATION.md"));
+  assert.equal(manifest.files?.includes("docs"), false);
 });
 
 test("published CLI scripts run prebuilt artifacts without development tooling", () => {

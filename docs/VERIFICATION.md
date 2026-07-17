@@ -46,9 +46,9 @@ The test suite covers request correlation, atomic writes, concurrent call serial
 
 `npm pack --dry-run --json` completed successfully with the following final summary:
 
-- File count: 31
-- Packed size: 69,661 bytes
-- Unpacked size: 299,526 bytes
+- File count: 29
+- Packed size: 59,407 bytes
+- Unpacked size: 266,679 bytes
 - Includes server, installer, doctor, both panels, Korean/English docs, examples, license, changelog, notices, and this verification record.
 - Excludes source worktrees, dependencies, test bundles, and local MCP configuration.
 
