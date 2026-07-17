@@ -65,7 +65,11 @@ function isoTimestamp() {
 }
 
 function bridgeDirectory() {
-    var directory = new Folder(Folder.myDocuments.fsName + "/ae-mcp-bridge");
+    var configuredDirectory = "";
+    try {
+        configuredDirectory = $.getenv("AE_MCP_BRIDGE_DIR") || "";
+    } catch (environmentError) {}
+    var directory = new Folder(configuredDirectory || (Folder.myDocuments.fsName + "/ae-mcp-bridge"));
     if (!directory.exists && !directory.create()) {
         throw new Error("Unable to create bridge directory: " + directory.fsName);
     }
@@ -473,11 +477,11 @@ function requireFootage(reference) {
     return item;
 }
 
-function assetsReplace(args) {
+function assetsReplace(args, commandName) {
     var footage = requireFootage(args.item);
     var file = new File(args.path);
     if (!file.exists) throw new Error("Replacement file does not exist: " + file.fsName);
-    if (args.dryRun) return dryRunResult("assets.replace", { item: itemSummary(footage), path: file.fsName });
+    if (args.dryRun) return dryRunResult(commandName || "assets.replace", { item: itemSummary(footage), path: file.fsName });
     if (args.sequence) footage.replaceWithSequence(file, Boolean(args.forceAlphabetical));
     else footage.replace(file);
     return itemSummary(footage);
@@ -815,6 +819,7 @@ function animationRemoveKeyframe(args) {
     var property = resolveProperty(resolveLayer(comp, args), args);
     var keyIndex = Number(args.keyIndex);
     if (keyIndex < 1 || keyIndex > property.numKeys) throw new Error("keyIndex is outside the property key range");
+    if (args.dryRun) return dryRunResult("animation.remove_keyframe", { property: propertySummary(property, 0, 0), keyIndex: keyIndex });
     property.removeKey(keyIndex);
     return { removed: keyIndex, numKeys: property.numKeys };
 }
@@ -823,6 +828,7 @@ function animationClearKeyframes(args) {
     var comp = resolveComp(args);
     var property = resolveProperty(resolveLayer(comp, args), args);
     var count = property.numKeys;
+    if (args.dryRun) return dryRunResult("animation.clear_keyframes", { property: propertySummary(property, 0, 0), keyframes: count });
     for (var i = property.numKeys; i >= 1; i--) property.removeKey(i);
     return { removed: count, numKeys: property.numKeys };
 }
@@ -1325,6 +1331,7 @@ function batchRun(args) {
 function scriptExecute(args) {
     if (args.confirmation !== "I_UNDERSTAND_THIS_RUNS_IN_AFTER_EFFECTS") throw new Error("Raw script confirmation is invalid");
     if (!args.reason || String(args.reason).length === 0) throw new Error("Raw script reason is required");
+    if (args.dryRun) return dryRunResult("script.execute", { reason: args.reason, scriptLength: String(args.script).length });
     return { reason: args.reason, result: serializeValue(eval(String(args.script))) };
 }
 
@@ -1352,7 +1359,7 @@ function dispatchMaxCommand(command, args) {
         case "assets.list": return assetsList(args);
         case "assets.import": return assetsImport(args);
         case "assets.create_folder": return assetsCreateFolder(args);
-        case "assets.relink": return assetsReplace(args);
+        case "assets.relink": return assetsReplace(args, "assets.relink");
         case "assets.replace": return assetsReplace(args);
         case "assets.set_proxy": return assetsSetProxy(args);
         case "assets.clear_proxy": return assetsClearProxy(args);
