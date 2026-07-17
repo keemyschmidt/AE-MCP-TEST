@@ -4,7 +4,7 @@
 
 - Package: `after-effects-mcp-max@2.0.0`
 - Branch: `agent/after-effects-mcp-max`
-- Verification time: `2026-07-17T08:36:25Z`
+- Verification time: `2026-07-17T08:49:40Z`
 - Upstream baseline: `Dakkshin/after-effects-mcp@88d5fbf`
 
 ## Runtime
@@ -20,9 +20,9 @@ The Codex workspace did not expose `npm` directly on `PATH`, so npm 11.9.0 was i
 
 | Check | Result |
 |---|---|
-| `npm ci` | pass; 136 packages installed |
+| `npm ci` | pass; 96 packages installed without deprecation warnings |
 | `npm run typecheck` | pass |
-| `npm test` | pass; 51 tests, 0 failures |
+| `npm test` | pass; 52 tests, 0 failures |
 | `npm run build` | pass |
 | ExtendScript parse through Node `Function` constructor | pass |
 | `git diff --check main...HEAD` | pass |
@@ -47,14 +47,15 @@ The test suite covers request correlation, atomic writes, concurrent call serial
 `npm pack --dry-run --json` completed successfully with the following final summary:
 
 - File count: 29
-- Packed size: 59,407 bytes
-- Unpacked size: 266,679 bytes
+- Packed size: 59,459 bytes
+- Unpacked size: 266,807 bytes
 - Includes server, installer, doctor, both panels, Korean/English docs, examples, license, changelog, notices, and this verification record.
 - Excludes source worktrees, dependencies, test bundles, and local MCP configuration.
 
 ## Security notes
 
 - Removed unused `node-fetch` and its transitive packages.
+- Replaced `copyfiles` with a Node standard-library build helper, removing the deprecated `glob@7` and `inflight` development chain.
 - Updated MCP SDK transitive dependencies within compatible ranges.
 - Updated esbuild to 0.28.1 after the audit identified a development-server advisory in the prior version.
 - Full `npm audit`, including development dependencies, reports zero vulnerabilities at the timestamp above.

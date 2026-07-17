@@ -9,6 +9,7 @@ interface PackageManifest {
   files?: string[];
   scripts?: Record<string, string>;
   dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
 }
 
 const manifest = JSON.parse(
@@ -33,4 +34,12 @@ test("published CLI scripts run prebuilt artifacts without development tooling",
 
 test("release has no unused network dependency", () => {
   assert.equal(manifest.dependencies?.["node-fetch"], undefined);
+});
+
+test("development build avoids the deprecated copyfiles dependency chain", () => {
+  assert.equal(manifest.devDependencies?.copyfiles, undefined);
+  assert.match(
+    manifest.scripts?.build ?? "",
+    /node scripts\/copy-build-scripts\.mjs/,
+  );
 });
