@@ -12,6 +12,7 @@ import test from "node:test";
 
 import { FileBridgeTransport } from "../src/bridge/file-transport.js";
 import { resolveBridgePaths } from "../src/bridge/paths.js";
+import type { BridgeResult } from "../src/bridge/types.js";
 
 function makeTempDirectory(): string {
   return mkdtempSync(join(tmpdir(), "ae-mcp-transport-"));
@@ -99,6 +100,53 @@ test("waitForResult times out with the expected request id", async () => {
         }),
       /Timed out waiting for request wanted/,
     );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("execute serializes overlapping requests so command files are not overwritten", async () => {
+  const directory = makeTempDirectory();
+  class ConcurrencyProbeTransport extends FileBridgeTransport {
+    active = 0;
+    peak = 0;
+    commands = new Map<string, string>();
+    observed: string[] = [];
+
+    override queue(command: string, args: Record<string, unknown> = {}) {
+      const request = super.queue(command, args);
+      this.commands.set(request.requestId, command);
+      return request;
+    }
+
+    override async waitForResult<T = unknown>(
+      requestId: string,
+    ): Promise<BridgeResult<T>> {
+      this.active += 1;
+      this.peak = Math.max(this.peak, this.active);
+      const command = this.commands.get(requestId) ?? "missing";
+      this.observed.push(command);
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      this.active -= 1;
+      return {
+        protocolVersion: 2,
+        requestId,
+        command,
+        status: "success",
+        completedAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  try {
+    const transport = new ConcurrencyProbeTransport({ directory });
+    await Promise.all([
+      transport.execute("project.info"),
+      transport.execute("composition.list"),
+    ]);
+
+    assert.equal(transport.peak, 1);
+    assert.deepEqual(transport.observed, ["project.info", "composition.list"]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

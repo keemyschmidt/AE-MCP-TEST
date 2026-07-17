@@ -57,6 +57,7 @@ export class FileBridgeTransport {
   readonly paths: BridgePaths;
   private readonly defaultTimeoutMs: number;
   private readonly defaultPollMs: number;
+  private executionTail: Promise<void> = Promise.resolve();
 
   constructor(options: FileBridgeTransportOptions = {}) {
     this.paths = resolveBridgePaths(options.directory);
@@ -120,12 +121,19 @@ export class FileBridgeTransport {
     throw new Error(`Timed out waiting for request ${requestId}`);
   }
 
-  async execute<T = unknown>(
+  execute<T = unknown>(
     command: string,
     args: Record<string, unknown> = {},
     options: ExecuteOptions = {},
   ): Promise<BridgeResult<T>> {
-    const request = this.queue(command, args);
-    return this.waitForResult<T>(request.requestId, options);
+    const operation = this.executionTail.then(async () => {
+      const request = this.queue(command, args);
+      return this.waitForResult<T>(request.requestId, options);
+    });
+    this.executionTail = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    return operation;
   }
 }
