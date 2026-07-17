@@ -95,6 +95,29 @@ export class FileBridgeTransport {
     return parseJsonFile(this.paths.resultFile);
   }
 
+  private cancelPending(requestId: string): void {
+    if (!existsSync(this.paths.commandFile)) return;
+    try {
+      const candidate = parseJsonFile(this.paths.commandFile);
+      if (!candidate || typeof candidate !== "object") return;
+      const command = candidate as Record<string, unknown>;
+      if (
+        command.protocolVersion !== 2 ||
+        command.requestId !== requestId ||
+        command.status !== "pending"
+      ) {
+        return;
+      }
+      atomicWriteJson(this.paths.commandFile, {
+        ...command,
+        status: "cancelled",
+        cancelledAt: new Date().toISOString(),
+      });
+    } catch {
+      // Preserve the original timeout; the panel also ignores non-pending files.
+    }
+  }
+
   async waitForResult<T = unknown>(
     requestId: string,
     options: WaitForResultOptions = {},
@@ -128,7 +151,12 @@ export class FileBridgeTransport {
   ): Promise<BridgeResult<T>> {
     const operation = this.executionTail.then(async () => {
       const request = this.queue(command, args);
-      return this.waitForResult<T>(request.requestId, options);
+      try {
+        return await this.waitForResult<T>(request.requestId, options);
+      } catch (error) {
+        this.cancelPending(request.requestId);
+        throw error;
+      }
     });
     this.executionTail = operation.then(
       () => undefined,

@@ -1,4 +1,10 @@
-export type BridgeStatus = "pending" | "running" | "success" | "error";
+export type BridgeStatus =
+  | "pending"
+  | "running"
+  | "completed"
+  | "success"
+  | "error"
+  | "cancelled";
 
 export interface BridgeRequest {
   protocolVersion: 2;

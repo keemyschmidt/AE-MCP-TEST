@@ -152,6 +152,30 @@ test("execute serializes overlapping requests so command files are not overwritt
   }
 });
 
+test("execute cancels a still-pending command after its result timeout", async () => {
+  const directory = makeTempDirectory();
+  try {
+    const transport = new FileBridgeTransport({ directory });
+
+    await assert.rejects(
+      () =>
+        transport.execute("layer.remove", { layerIndex: 1 }, {
+          timeoutMs: 30,
+          pollMs: 5,
+        }),
+      /Timed out waiting for request/,
+    );
+
+    const command = JSON.parse(
+      readFileSync(join(directory, "ae_command.json"), "utf8"),
+    ) as { command: string; status: string };
+    assert.equal(command.command, "layer.remove");
+    assert.equal(command.status, "cancelled");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("readLatest preserves an upstream legacy result", () => {
   const directory = makeTempDirectory();
   try {
